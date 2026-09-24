@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chat em tempo real</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 0 auto; padding: 1rem; background: #eef2f5; color: #1d2b36; }
+    h1 { font-size: 1.4rem; }
+    #mensagens { list-style: none; padding: 1rem; margin: 0 0 1rem; height: 60vh; overflow-y: auto; background: #fff; border-radius: 8px; }
+    #mensagens li { margin-bottom: .6rem; }
+    #mensagens strong { color: #1f6f8b; }
+    #mensagens small { color: #6b7a86; margin-left: .4rem; }
+    form { display: flex; gap: .5rem; flex-wrap: wrap; }
+    input { padding: .6rem; border: 1px solid #b8c4cc; border-radius: 6px; }
+    #nome { width: 8rem; }
+    #texto { flex: 1; min-width: 10rem; }
+    button { padding: .6rem 1rem; border: 0; border-radius: 6px; background: #1f6f8b; color: #fff; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h1>Chat em tempo real</h1>
+  <ul id="mensagens"></ul>
+  <form id="formulario">
+    <input id="nome" placeholder="Seu nome" required>
+    <input id="texto" placeholder="Escreva uma mensagem" required autocomplete="off">
+    <button type="submit">Enviar</button>
+  </form>
+
+  <script>
+    const lista = document.getElementById('mensagens');
+    const socket = new WebSocket(`ws://${location.host}`);
+
+    // textContent evita que alguém injete HTML nas mensagens
+    function mostrar({ nome, texto, enviadaEm }) {
+      const item = document.createElement('li');
+      const autor = document.createElement('strong');
+      const hora = document.createElement('small');
+      autor.textContent = nome + ': ';
+      hora.textContent = new Date(enviadaEm).toLocaleTimeString('pt-BR');
+      item.append(autor, texto, hora);
+      lista.appendChild(item);
+      lista.scrollTop = lista.scrollHeight;
+    }
+
+    // Ao abrir a página, busca o histórico pela API REST
+    fetch('/api/mensagens')
+      .then((resposta) => resposta.json())
+      .then((mensagens) => mensagens.forEach(mostrar));
+
+    // Novas mensagens chegam em tempo real pelo WebSocket
+    socket.addEventListener('message', (evento) => mostrar(JSON.parse(evento.data)));
+
+    document.getElementById('formulario').addEventListener('submit', (evento) => {
+      evento.preventDefault();
+      const campoTexto = document.getElementById('texto');
+      socket.send(JSON.stringify({
+        nome: document.getElementById('nome').value,
+        texto: campoTexto.value,
+      }));
+      campoTexto.value = '';
+    });
+  </script>
+</body>
+</html>
