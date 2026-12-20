@@ -1,33 +1,30 @@
-# Chat em tempo real — Node.js + WebSocket
+# 💬 Chat em Tempo Real
 
-Chat simples em que várias pessoas conversam ao mesmo tempo. As mensagens chegam na hora para todos, sem precisar recarregar a página.
+Chat em que várias pessoas conversam ao mesmo tempo. As mensagens chegam na hora para todos, sem recarregar a página.
+
+## Tecnologias
+Node.js · Express · WebSocket (`ws`) · HTML/JavaScript
+
+## O que tem de interessante
+- **REST + WebSocket juntos:** o histórico vem por REST ao abrir a página; as mensagens novas chegam pelo WebSocket
+- **Mesma porta** para Express e WebSocket (um único servidor HTTP)
+- **Validação no servidor:** ignora JSON inválido e limita o tamanho de nome e texto
+- **Segurança no navegador:** mensagens exibidas com `textContent`, evitando injeção de HTML (XSS)
 
 ## Como rodar
-
-```
+```bash
 npm install
 npm start
 ```
-
-Abra `http://localhost:3000` em duas abas do navegador e converse entre elas.
+Abra `http://localhost:3000` em duas abas e converse entre elas.
 
 ## Endpoints
-
-| Tipo      | Rota             | O que faz                               |
-| --------- | ---------------- | --------------------------------------- |
-| GET       | `/api/mensagens` | Retorna as últimas 50 mensagens (REST)  |
+| Tipo | Rota | O que faz |
+| ---- | ---- | --------- |
+| GET | `/api/mensagens` | Últimas 50 mensagens |
 | WebSocket | `ws://localhost:3000` | Envia e recebe mensagens em tempo real |
 
-## Como o projeto foi pensado
-
-- **REST e WebSocket juntos:** o histórico é buscado uma vez pela rota REST quando a página abre. Depois disso, as mensagens novas chegam pelo WebSocket, que mantém a conexão aberta.
-- **Mesma porta:** o Express e o WebSocket usam o mesmo servidor HTTP.
-- **Validação:** o servidor ignora mensagens que não sejam JSON válido e limita o tamanho do nome e do texto.
-- **Segurança no navegador:** as mensagens são exibidas com `textContent`, o que impede a injeção de HTML.
-- **Histórico em memória:** guarda só as últimas 50 mensagens e é apagado quando o servidor reinicia.
-
 ## Próximos passos
-
-- Salvar o histórico em um banco de dados (MySQL).
-- Mostrar quem está online.
-- Criar salas de conversa.
+- Salvar o histórico em banco de dados (MySQL)
+- Mostrar quem está online
+- Salas de conversa
